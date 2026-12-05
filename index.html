@@ -5,58 +5,121 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SUPERAI</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:white;font-family:Arial;height:100dvh;display:flex;overflow:hidden}
-.sidebar{position:fixed;z-index:5;top:0;bottom:0;left:0;width:280px;background:#111a30;padding:18px;transform:translateX(-100%);transition:.25s;display:flex;flex-direction:column;border-right:1px solid #344363}
+body{
+ margin:0;background:#0b1020;color:white;
+ font-family:Arial;height:100dvh;
+ display:flex;overflow:hidden
+}
+.sidebar{
+ position:fixed;z-index:5;top:0;bottom:0;left:0;
+ width:280px;background:#111a30;padding:18px;
+ transform:translateX(-100%);transition:.25s;
+ display:flex;flex-direction:column;
+ border-right:1px solid #344363
+}
 .sidebar.open{transform:translateX(0)}
-.overlay{position:fixed;inset:0;background:#0009;z-index:4;display:none}
+.overlay{
+ position:fixed;inset:0;background:#0009;
+ z-index:4;display:none
+}
 .overlay.show{display:block}
-button{border:0;border-radius:10px;padding:12px;background:#5578ff;color:white;font-weight:bold;cursor:pointer}
+button{
+ border:0;border-radius:10px;padding:12px;
+ background:#5578ff;color:white;
+ font-weight:bold;cursor:pointer
+}
 .logo{font-size:23px;font-weight:bold}
 .logo span{color:#7c9cff}
-.sidehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.sidehead{
+ display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:20px
+}
 .history{overflow:auto;flex:1;margin-top:15px}
-.item{display:flex;align-items:center;gap:5px;padding:10px;border-radius:9px;margin-bottom:5px;background:#192640;cursor:pointer}
-.item span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.item{
+ display:flex;align-items:center;gap:5px;
+ padding:10px;border-radius:9px;
+ margin-bottom:5px;background:#192640
+}
+.item span{
+ flex:1;overflow:hidden;text-overflow:ellipsis;
+ white-space:nowrap;font-size:14px;cursor:pointer
+}
 .item button{padding:5px;background:transparent}
-.app{width:100%;height:100dvh;display:flex;flex-direction:column}
-header{height:65px;display:flex;align-items:center;gap:17px;padding:0 17px;background:#111a30;border-bottom:1px solid #26334d}
+.app{
+ width:100%;height:100dvh;
+ display:flex;flex-direction:column
+}
+header{
+ height:65px;display:flex;align-items:center;
+ gap:17px;padding:0 17px;
+ background:#111a30;border-bottom:1px solid #26334d;
+ flex-shrink:0
+}
 .menu{font-size:23px;background:transparent;padding:5px}
-#refresh{margin-left:auto;background:#263756;font-size:19px;padding:9px 13px}
-#chat{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:15px}
-.welcome{margin:auto;text-align:center;color:#aab8d1}
+#refresh{margin-left:auto;background:#263756;font-size:19px}
+#chat{
+ flex:1;overflow:auto;padding:20px;
+ display:flex;flex-direction:column;gap:15px
+}
+.welcome{
+ margin:auto;text-align:center;color:#aab8d1
+}
 .welcome h2{color:white;font-size:27px}
-.msg{max-width:85%;padding:13px 16px;border-radius:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg{
+ max-width:85%;padding:13px 16px;
+ border-radius:15px;line-height:1.6;
+ white-space:pre-wrap;overflow-wrap:anywhere
+}
 .user{background:#365bd8;align-self:flex-end}
 .bot{background:#192640;align-self:flex-start}
-footer{padding:14px;background:#111a30;display:flex;gap:10px}
-textarea{flex:1;min-width:0;resize:none;max-height:120px;padding:14px;border-radius:13px;border:1px solid #344363;background:#192640;color:white;font-size:16px}
+footer{
+ padding:14px;background:#111a30;
+ display:flex;gap:10px;flex-shrink:0
+}
+textarea{
+ flex:1;min-width:0;resize:none;max-height:120px;
+ padding:14px;border-radius:13px;
+ border:1px solid #344363;
+ background:#192640;color:white;font-size:16px
+}
 #send{min-width:65px}
 #send:disabled{opacity:.5}
-@media(min-width:700px){.sidebar{width:300px}}
+@media(min-width:700px){
+ .sidebar{width:300px}
+}
 </style>
 </head>
+
 <body>
 
-<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+<div class="overlay" id="overlay"></div>
 
 <aside class="sidebar" id="sidebar">
  <div class="sidehead">
   <div class="logo">✦ SUPER<span>AI</span></div>
-  <button onclick="toggleMenu()">✕</button>
+  <button id="closeMenu">✕</button>
  </div>
- <button onclick="newChat()">＋ New Chat</button>
+
+ <button id="newChat">＋ New Chat</button>
+
  <p style="color:#aab8d1;font-size:13px">CHAT HISTORY</p>
+
  <div class="history" id="history"></div>
- <button style="background:#263756" onclick="clearHistory()">Clear History</button>
+
+ <button id="clearHistory" style="background:#263756">
+  Clear History
+ </button>
 </aside>
 
 <div class="app">
+
 <header>
- <button class="menu" onclick="toggleMenu()">☰</button>
+ <button class="menu" id="menu">☰</button>
  <div class="logo">✦ SUPER<span>AI</span></div>
- <button id="refresh" onclick="refreshPage()" title="Refresh">⟳</button>
+ <button id="refresh" title="Refresh">⟳</button>
 </header>
 
 <main id="chat">
@@ -68,9 +131,11 @@ textarea{flex:1;min-width:0;resize:none;max-height:120px;padding:14px;border-rad
 </main>
 
 <footer>
- <textarea id="question" rows="1" placeholder="Ask SUPERAI anything..."></textarea>
- <button id="send" onclick="sendMessage()">➤</button>
+ <textarea id="question" rows="1"
+ placeholder="Ask SUPERAI anything..."></textarea>
+ <button id="send">➤</button>
 </footer>
+
 </div>
 
 <script>
@@ -83,17 +148,20 @@ try{
  if(!Array.isArray(chats))chats=[];
 }catch(e){chats=[]}
 
-let currentId=null,busy=false;
+let currentId=null;
+let busy=false;
 
 const chatBox=document.getElementById("chat");
 const input=document.getElementById("question");
 const sendBtn=document.getElementById("send");
+const sidebar=document.getElementById("sidebar");
+const overlay=document.getElementById("overlay");
 
 function save(){
  try{
   localStorage.setItem(KEY,JSON.stringify(chats));
  }catch(e){
-  alert("Storage full. Please clear some old chats.");
+  alert("Could not save chat history.");
  }
 }
 
@@ -101,23 +169,27 @@ function current(){
  return chats.find(c=>c.id===currentId);
 }
 
-function toggleMenu(){
- document.getElementById("sidebar").classList.toggle("open");
- document.getElementById("overlay").classList.toggle("show");
+function openMenu(){
+ sidebar.classList.add("open");
+ overlay.classList.add("show");
 }
 
 function closeMenu(){
- document.getElementById("sidebar").classList.remove("open");
- document.getElementById("overlay").classList.remove("show");
+ sidebar.classList.remove("open");
+ overlay.classList.remove("show");
 }
 
-function refreshPage(){
+document.getElementById("menu").onclick=openMenu;
+document.getElementById("closeMenu").onclick=closeMenu;
+overlay.onclick=closeMenu;
+
+document.getElementById("refresh").onclick=()=>{
  if(busy){
-  alert("Please wait for SUPERAI to finish answering.");
+  alert("Please wait for the answer to finish.");
   return;
  }
  location.reload();
-}
+};
 
 function newChat(){
  if(busy)return;
@@ -134,31 +206,28 @@ function newChat(){
  render();
  renderHistory();
  closeMenu();
- input.focus();
+ // Do not focus input automatically.
 }
 
-function clearHistory(){
- if(busy)return;
+document.getElementById("newChat").onclick=newChat;
 
+document.getElementById("clearHistory").onclick=()=>{
+ if(busy)return;
  if(!confirm("Delete all chat history?"))return;
 
  chats=[];
- currentId=null;
- save();
-
  const c={
   id:Date.now().toString(),
   title:"New Chat",
   messages:[]
  };
-
  chats.unshift(c);
  currentId=c.id;
  save();
  render();
  renderHistory();
  closeMenu();
-}
+};
 
 function renderHistory(){
  const box=document.getElementById("history");
@@ -181,7 +250,6 @@ function renderHistory(){
 
   const del=document.createElement("button");
   del.textContent="×";
-  del.title="Delete chat";
 
   del.onclick=e=>{
    e.stopPropagation();
@@ -213,13 +281,11 @@ function addMessage(role,text){
 
  chatBox.appendChild(d);
  chatBox.scrollTop=chatBox.scrollHeight;
-
  return d;
 }
 
 function render(){
  chatBox.innerHTML="";
-
  const c=current();
 
  if(!c||!c.messages.length){
@@ -280,7 +346,7 @@ async function sendMessage(){
     text:
      i===c.messages.length-1 && m.role==="user"
      ? m.text+
-       "\n\nAnswer naturally and clearly. Keep answers short and useful by default. Use simple language. Verify calculations before answering. Use bullet points only when helpful. If the user asks for details, explain step by step. Never invent facts; say when unsure."
+       "\n\nAnswer clearly, naturally and accurately. Keep the default answer short and useful. Use simple language. Verify calculations. Use bullet points only when helpful. Explain step by step when requested. Never invent facts; say when unsure."
      : m.text
    }]
   }));
@@ -305,7 +371,6 @@ async function sendMessage(){
    ||"No response received.";
 
   loading.textContent=reply;
-
   c.messages.push({role:"model",text:reply});
   save();
 
@@ -316,9 +381,12 @@ async function sendMessage(){
   sendBtn.disabled=false;
   input.disabled=false;
   chatBox.scrollTop=chatBox.scrollHeight;
-  input.focus();
+
+  // Important: No automatic keyboard opening.
  }
 }
+
+sendBtn.onclick=sendMessage;
 
 input.addEventListener("keydown",e=>{
  if(e.key==="Enter"&&!e.shiftKey){
@@ -343,5 +411,6 @@ if(chats.length){
 render();
 renderHistory();
 </script>
+
 </body>
 </html>
