@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SUPERAI</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b1020;color:white;font-family:Arial;height:100dvh;display:flex;overflow:hidden}
@@ -37,6 +38,7 @@ textarea{flex:1;min-width:0;resize:none;max-height:120px;padding:14px;border-rad
 @media(min-width:700px){.sidebar{width:300px}}
 </style>
 </head>
+
 <body>
 
 <div class="overlay" id="overlay"></div>
@@ -46,10 +48,15 @@ textarea{flex:1;min-width:0;resize:none;max-height:120px;padding:14px;border-rad
   <div class="logo">✦ SUPER<span>AI</span></div>
   <button id="closeMenu">✕</button>
  </div>
+
  <button id="newChat">＋ New Chat</button>
+
  <p style="color:#aab8d1;font-size:13px">CHAT HISTORY</p>
  <div class="history" id="history"></div>
- <button id="clearHistory" style="background:#263756">Clear History</button>
+
+ <button id="clearHistory" style="background:#263756">
+  Clear History
+ </button>
 </aside>
 
 <div class="app">
@@ -85,6 +92,8 @@ try{
 
 let currentId=null;
 let busy=false;
+let wasHidden=false;
+let lastFreshTime=0;
 
 const chatBox=document.getElementById("chat");
 const input=document.getElementById("question");
@@ -129,6 +138,7 @@ function newChat(){
 
  chats.unshift(c);
  currentId=c.id;
+
  save();
  render();
  renderHistory();
@@ -295,8 +305,8 @@ async function sendMessage(){
   sendBtn.disabled=false;
   input.disabled=false;
   chatBox.scrollTop=chatBox.scrollHeight;
-  // No automatic keyboard opening.
  }
+
 }
 
 sendBtn.onclick=sendMessage;
@@ -308,28 +318,45 @@ input.addEventListener("keydown",e=>{
  }
 });
 
-// Open a fresh chat when the page is loaded or restored.
+// Start with a fresh chat on every full page load.
+newChat();
+
+// Create a fresh chat when returning to the website.
 function startFreshChat(){
  if(busy)return;
+
+ const now=Date.now();
+
+ // Prevent duplicate chats from multiple browser events.
+ if(now-lastFreshTime<2000)return;
+
+ lastFreshTime=now;
  newChat();
 }
 
-window.addEventListener("pageshow",startFreshChat);
+// Browser Back/Forward cache restoration.
+window.addEventListener("pageshow",function(event){
+ if(event.persisted){
+  startFreshChat();
+ }
+});
 
-if(chats.length){
- currentId=chats[0].id;
-}else{
- const c={
-  id:Date.now().toString(),
-  title:"New Chat",
-  messages:[]
- };
- chats.unshift(c);
- currentId=c.id;
- save();
-}
+// Detect leaving and returning to the website.
+document.addEventListener("visibilitychange",function(){
+ if(document.visibilityState==="hidden"){
+  wasHidden=true;
+ }
+ else if(document.visibilityState==="visible"&&wasHidden){
+  wasHidden=false;
+  startFreshChat();
+ }
+});
 
-render();
+// Also handle navigation away and back.
+window.addEventListener("pagehide",function(){
+ wasHidden=true;
+});
+
 renderHistory();
 </script>
 
